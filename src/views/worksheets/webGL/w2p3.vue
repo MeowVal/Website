@@ -172,8 +172,8 @@ onMounted(() => {
       index %= maxVerts;
 
       tri++;
-      temp.concat(mousepos);
-      col.concat(colour);
+      temp = temp.concat(mousepos);
+      col = col.concat(colour);
 
       if (tri === 3) {
         p = [];
