@@ -5,8 +5,12 @@ const canvasRef = ref<HTMLCanvasElement | null>(null)
 
 onMounted(() => {
   const canvas = canvasRef.value!
-  const gl = canvas.getContext('webgl2')!
-
+  const glContext = canvas.getContext('webgl2');
+  if (!glContext) {
+    console.error("WebGL2 is not available on this browser/device.");
+    return;
+  }
+  const gl: WebGL2RenderingContext = glContext;
   // Cornflower blue
   gl.clearColor(0.3921, 0.5843, 0.9294, 1.0)
   gl.clear(gl.COLOR_BUFFER_BIT)

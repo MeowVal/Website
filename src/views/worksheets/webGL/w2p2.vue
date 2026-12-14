@@ -14,8 +14,12 @@ const clearMenuRef = ref<HTMLSelectElement | null>(null)
 let clearCanvasFn: (() => void) | null = null
 onMounted(() => {
   const canvas = canvasRef.value!
-  const gl = canvas.getContext('webgl2')!
-  const program = WebGLUtils.createProgramFromSources(gl, [vert, frag])
+  const glContext = canvas.getContext('webgl2');
+  if (!glContext) {
+    console.error("WebGL2 is not available on this browser/device.");
+    return;
+  }
+  const gl: WebGL2RenderingContext = glContext;  const program = WebGLUtils.createProgramFromSources(gl, [vert, frag])
   if (!program) {
     throw new Error("Shader program failed to compile/link")
   }

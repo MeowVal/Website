@@ -16,7 +16,12 @@ let addPointsFn: (() => void) | null = null
 let addTrianglesFn: (() => void) | null = null
 onMounted(() => {
   const canvas = canvasRef.value!
-  const gl = canvas.getContext('webgl2')!
+  const glContext = canvas.getContext('webgl2');
+  if (!glContext) {
+    console.error("WebGL2 is not available on this browser/device.");
+    return;
+  }
+  const gl: WebGL2RenderingContext = glContext;
   const program = WebGLUtils.createProgramFromSources(gl, [vert, frag])
   if (!program) {
     throw new Error("Shader program failed to compile/link")
@@ -116,12 +121,12 @@ onMounted(() => {
     array.push.apply(array, coords);
   }
 
-  function addColour(i: number, c:  any[]) {
+  function addColour(i: number, c: any[]) {
     gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, i*MV.sizeof['vec4'], MV.flatten(c));
   }
 
-  function addPoint(point: any, i: number, arrCol: any[]) {
+  function addPoint(point: any[], i: number, arrCol: any[]) {
     addColour(index, MV.vec4(arrCol[i * 4], arrCol[i * 4 + 1], arrCol[i * 4 + 2], arrCol[i * 4 + 3]));
     gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, index * MV.sizeof["vec2"], MV.flatten(point));
@@ -205,7 +210,7 @@ onMounted(() => {
 
   function render(){
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.drawArrays(gl.POINTS, 0, numPoints);
+    gl.drawArrays(gl.TRIANGLES, 0, numPoints);
 
   }
 })
