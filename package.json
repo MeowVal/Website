@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "build": "vue-tsc -b && ROLLDOWN_WORKER_THREADS=1 RAYON_NUM_THREADS=1 vite build",
     "preview": "vite preview"
   },
   "dependencies": {
