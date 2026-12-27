@@ -201,6 +201,24 @@ onMounted(() => {
         }
         break;
       case DrawMode.Circle:
+        index = index-12; numPoints = numPoints-12;//removes the points so they can be replaced by a circle.
+        let r = Math.sqrt((Math.pow(temp[2]-(temp[0]),2))+(Math.pow(temp[3]-(temp[1]),2)));
+        let temp2 = [temp[2],temp[3]];
+        col = col.concat(colour);
+        for(let i = 0.0; i<=360; i++){
+          let j = i * Math.PI / 180
+          let center = MV.vec2(temp[0] , temp[1]);
+          let vert1 = MV.vec2(temp2[0] , temp2[1]);
+          let vert2 =  MV.vec2(
+              center[0]+r*Math.sin(j),
+              center[1]+r*Math.cos(j)
+          );
+          temp2 = MV.vec2(vert2[0],vert2[1]);
+          addTriangle (center, vert1, vert2, col);
+        }
+        numPoints = Math.max(numPoints, index);
+        index %= maxVerts;
+        clearState();
         break;
     }
     requestAnimationFrame(render);
