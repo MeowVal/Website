@@ -63,10 +63,13 @@ onMounted(() => {
   let p: any[] = [];
   let temp: any[] = [];
   let col: any[] = [];
+  enum DrawMode {
+    Point,
+    Triangle,
+    Circle
+  }
 
-  let points = true;
-  let triangles = false;
-  let circles = false;
+  let drawMode: DrawMode = DrawMode.Point;
 
   let colour = colours[0];
 
@@ -90,23 +93,17 @@ onMounted(() => {
   }
 
   addPointsFn = () => {
-    points = true;
-    triangles = false;
-    circles = false;
+    drawMode = DrawMode.Point;
     clearState();
   }
 
   addTrianglesFn = () => {
-    points = false;
-    triangles = true;
-    circles = false;
+    drawMode = DrawMode.Triangle;
     clearState();
   }
 
   addCirclesFn = () => {
-    points = false;
-    triangles = false;
-    circles = true;
+    drawMode = DrawMode.Circle;
     clearState();
   }
 
@@ -155,51 +152,54 @@ onMounted(() => {
   gl.bufferData(gl.ARRAY_BUFFER, maxVerts*MV.sizeof['vec2'], gl.STATIC_DRAW);
 
   canvas.addEventListener("mousedown", function() {
-    if (points) {
-      p = [];
-      addSquare(p, mousepos, 0.04);
-      gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
-      gl.bufferSubData(gl.ARRAY_BUFFER, index * MV.sizeof["vec2"], MV.flatten(p));
-
-      for (let i = 0; i < 6; i++) {
-        addColour(index, colour);
-        index++;
-      }
-
-      numPoints = Math.max(numPoints, index);
-      index %= maxVerts;
-    } else if (triangles) {
-      p = [];
-      addSquare(p, mousepos, 0.04);
-      gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
-      gl.bufferSubData(gl.ARRAY_BUFFER, index * MV.sizeof["vec2"], MV.flatten(p));
-
-      for (let i = 0; i < 6; i++) {
-        addColour(index, colour);
-        index++;
-      }
-
-      numPoints = Math.max(numPoints, index);
-      index %= maxVerts;
-
-      tri++;
-      temp = temp.concat(mousepos);
-      col = col.concat(colour);
-
-      if (tri === 3) {
+    switch (drawMode) {
+      case DrawMode.Point:
         p = [];
-        index -= 18;
-        numPoints -= 18;
+        addSquare(p, mousepos, 0.04);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, index * MV.sizeof["vec2"], MV.flatten(p));
 
-        addTriangle([temp[0], temp[1]], [temp[2], temp[3]], [temp[4], temp[5]], col);
+        for (let i = 0; i < 6; i++) {
+          addColour(index, colour);
+          index++;
+        }
+
+        numPoints = Math.max(numPoints, index);
+        index %= maxVerts;
+        break;
+      case DrawMode.Triangle:
+        p = [];
+        addSquare(p, mousepos, 0.04);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, index * MV.sizeof["vec2"], MV.flatten(p));
+
+        for (let i = 0; i < 6; i++) {
+          addColour(index, colour);
+          index++;
+        }
 
         numPoints = Math.max(numPoints, index);
         index %= maxVerts;
 
-        clearState();
-      }
-    } else if (circles){
+        tri++;
+        temp = temp.concat(mousepos);
+        col = col.concat(colour);
 
+        if (tri === 3) {
+          p = [];
+          index -= 18;
+          numPoints -= 18;
+
+          addTriangle([temp[0], temp[1]], [temp[2], temp[3]], [temp[4], temp[5]], col);
+
+          numPoints = Math.max(numPoints, index);
+          index %= maxVerts;
+
+          clearState();
+        }
+        break;
+      case DrawMode.Circle:
+        break;
     }
     requestAnimationFrame(render);
   });
