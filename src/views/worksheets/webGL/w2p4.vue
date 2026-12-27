@@ -201,21 +201,39 @@ onMounted(() => {
         }
         break;
       case DrawMode.Circle:
-        index = index-12; numPoints = numPoints-12;//removes the points so they can be replaced by a circle.
-        let r = Math.sqrt((Math.pow(temp[2]-(temp[0]),2))+(Math.pow(temp[3]-(temp[1]),2)));
-        let temp2 = [temp[2],temp[3]];
+        const center = MV.vec2(temp[0], temp[1]);
+
+        const dx = temp[2] - temp[0];
+        const dy = temp[3] - temp[1];
+
+        const r = Math.sqrt(dx * dx + dy * dy);
+        const startAngle = Math.atan2(dy, dx);
+
+        const segments = 64;
+        const step = 2 * Math.PI / segments;
+
+        index -= 12;
+        numPoints -= 12;
+
         col = col.concat(colour);
-        for(let i = 0.0; i<=360; i++){
-          let j = i * Math.PI / 180
-          let center = MV.vec2(temp[0] , temp[1]);
-          let vert1 = MV.vec2(temp2[0] , temp2[1]);
-          let vert2 =  MV.vec2(
-              center[0]+r*Math.sin(j),
-              center[1]+r*Math.cos(j)
+
+        for (let i = 0; i < segments; i++) {
+          const a1 = startAngle + i * step;
+          const a2 = startAngle + (i + 1) * step;
+
+          const vert1 = MV.vec2(
+              center[0] + r * Math.cos(a1),
+              center[1] + r * Math.sin(a1)
           );
-          temp2 = MV.vec2(vert2[0],vert2[1]);
-          addTriangle (center, vert1, vert2, col);
+
+          const vert2 = MV.vec2(
+              center[0] + r * Math.cos(a2),
+              center[1] + r * Math.sin(a2)
+          );
+
+          addTriangle(center, vert1, vert2, col);
         }
+
         numPoints = Math.max(numPoints, index);
         index %= maxVerts;
         clearState();
