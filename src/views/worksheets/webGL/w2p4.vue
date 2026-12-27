@@ -63,11 +63,13 @@ onMounted(() => {
   let p: any[] = [];
   let temp: any[] = [];
   let col: any[] = [];
-  enum DrawMode {
-    Point,
-    Triangle,
-    Circle
-  }
+  const DrawMode = {
+    Point: 0,
+    Triangle: 1,
+    Circle: 2,
+  } as const;
+
+  type DrawMode = typeof DrawMode[keyof typeof DrawMode];
 
   let drawMode: DrawMode = DrawMode.Point;
 
@@ -227,6 +229,7 @@ onMounted(() => {
 
   }
 })
+
 function onClearClick() {
   if (clearCanvasFn) clearCanvasFn()
 }
