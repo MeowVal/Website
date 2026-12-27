@@ -1,12 +1,4 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/catkatny/public_html/
-    - cd /home/catkatny/website
-    - #export npm_config_cache=/home/catkatny/.npm-cache
-    - bash -o pipefail -c '/home/catkatny/nodevenv/nodeapp/22/bin/node /usr/bin/npm install --production=false 2>&1 | tee npm-install.log' || exit 1
-    - bash -o pipefail -c '/home/catkatny/nodevenv/nodeapp/22/bin/node /usr/bin/npm --scripts-prepend-node-path=auto run build 2>&1 | tee npm-build.log' || exit 1
-    - mkdir -p /home/catkatny/.deploy-tmp
-    - bash -o pipefail -c 'rsync -av dist/ /home/catkatny/.deploy-tmp/ 2>&1 | tee deploy-stage.log' || exit 1
-    - bash -o pipefail -c 'rsync -av --delete /home/catkatny/.deploy-tmp/ /home/catkatny/public_html/ 2>&1 | tee deploy.log' || exit 1
-    - rm -rf /home/catkatny/.deploy-tmp
+    - bash /home/catkatny/website/deploy.sh
